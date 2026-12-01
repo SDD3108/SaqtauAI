@@ -26,6 +26,7 @@ export function toApiHistory(messages) {
 }
 
 export function getChatError(error) {
+  if (error?.code === 'AI_CONSENT_DECLINED') return { key: 'review.declined', retry: true };
   const status = error?.status ?? 0;
   if (status === 401) return { key: 'ai.errorSession', retry: false };
   if (status === 403) return { key: 'ai.chatUnavailable', retry: false };

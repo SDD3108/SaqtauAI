@@ -1,3 +1,4 @@
+import MedicalSources from '@/src/features/check-in/components/MedicalSources';
 import { router } from 'expo-router';
 import { ChevronLeft, ChevronRight, Info, Languages } from 'lucide-react-native';
 import { Pressable, ScrollView, Text, View } from 'react-native';
@@ -160,6 +161,7 @@ export default function SettingsScreen() {
             ))}
           </View>
 
+          <MedicalSources />
           <Text className="mt-auto px-6 pt-16 text-center font-inter-medium text-[14px] leading-[21px] text-[#918B9D]">
             {t('settings.footer')}
           </Text>

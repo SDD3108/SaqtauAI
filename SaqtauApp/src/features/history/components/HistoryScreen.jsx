@@ -1,3 +1,4 @@
+import MedicalSources from '@/src/features/check-in/components/MedicalSources';
 import { router } from 'expo-router';
 import {
   ActivityIndicator,
@@ -46,6 +47,7 @@ export default function HistoryScreen() {
           </Text>
           <Text className="mt-1 font-inter-medium text-[15px] leading-[21px] text-[#807B89]">{t('history.subtitle')}</Text>
 
+          <MedicalSources />
           <View className="mt-7"><PeriodSelector value={period} onChange={setPeriod} /></View>
 
           {loading ? (

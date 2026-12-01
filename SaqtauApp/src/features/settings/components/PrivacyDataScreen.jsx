@@ -1,3 +1,5 @@
+import AiPrivacyInfo from '@/src/features/ai/components/AiPrivacyInfo';
+import MedicalSources from '@/src/features/check-in/components/MedicalSources';
 import { exportMeasurementReport } from '@/src/features/settings/export/exportReport';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -242,6 +244,8 @@ export default function PrivacyDataScreen() {
           {t('privacy.switchNote')}
         </Text>
       </View>
+      <MedicalSources />
+      <AiPrivacyInfo />
       {message ? (
         <Text accessibilityLiveRegion="polite" className="mt-4 text-center font-inter-medium text-[13px] leading-[18px] text-[#696477]">
           {message}

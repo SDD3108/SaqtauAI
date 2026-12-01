@@ -1,6 +1,9 @@
 import { API_TIMEOUT, API_URL, FETCH_CONFIGURATION, NETWORK_REVISION } from '@/src/constants/config';
+import { aiConsentScope, requestAiConsent, cancelAiConsent, getAiConsentRevision } from '@/src/features/ai/ai-consent';
+import { tNow } from '@/src/features/localization/localization.store';
 
 let accessToken = null;
+let sessionRevision = 0;
 const sessionDiagnostics = [];
 let requestSequence = 0;
 
@@ -93,7 +96,12 @@ export class ApiError extends Error {
 }
 
 export function setApiToken(token) {
-  accessToken = token || null;
+  const nextToken = token || null;
+  if (nextToken !== accessToken) {
+    sessionRevision += 1;
+    cancelAiConsent();
+  }
+  accessToken = nextToken;
 }
 
 export function getApiToken() {
@@ -264,6 +272,22 @@ async function requestOnce(
 // Retries are opt-in, bounded, and restricted to safe reads. Never replay POSTs.
 export async function apiRequest(path, options = {}) {
   const method = (options.method || 'GET').toUpperCase();
+  const scope = aiConsentScope(path, method, options.body);
+  if (scope === 'invalidPayload') throw new ApiError('Invalid AI request', 400, null, 'INVALID_AI_PAYLOAD');
+  if (scope === 'disabledVoice') throw new ApiError(tNow('review.voiceDisabled'), 403, null, 'AI_VOICE_DISABLED');
+  if (scope) {
+    // Snapshot the data before showing permission: callers cannot change it while
+    // the user is reading (for example, silently enable check-ins).
+    options = { ...options, body: options.body === undefined ? undefined : JSON.parse(JSON.stringify(options.body)), headers: { ...options.headers } };
+    const consentToken = getApiToken();
+    const consentSession = sessionRevision;
+    const consentRevision = getAiConsentRevision();
+    if (!consentToken) throw new ApiError('Authentication required', 401);
+    if (!await requestAiConsent(scope, consentToken)) throw new ApiError(tNow('review.declined'), 0, null, 'AI_CONSENT_DECLINED');
+    if (consentToken !== getApiToken() || consentSession !== sessionRevision) throw new ApiError('Session changed', 401);
+    if (consentRevision !== getAiConsentRevision()) throw new ApiError(tNow('review.declined'), 0, null, 'AI_CONSENT_DECLINED');
+    options = { ...options, headers: { ...options.headers, 'X-Saqtau-AI-Consent': `v1:${scope}` } };
+  }
   const retries = ['GET', 'HEAD'].includes(method) && options.retries === 1 ? 1 : 0;
   for (let attempt = 0; ; attempt += 1) {
     try {

@@ -1,3 +1,4 @@
+import MedicalSources from '@/src/features/check-in/components/MedicalSources';
 import { CheckCheck, ChevronRight } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 import AirIcon from '@/assets/images/air.svg';
@@ -30,6 +31,7 @@ export default function ChatBubble({ role, content, createdAt, answered = false,
         <Text className={`font-inter-medium text-[#181027] ${isUser ? 'text-[17px] leading-[23px]' : 'px-4 text-[16px] leading-[23px]'}`} selectable>
           {content}
         </Text>
+        {!isUser && showActions ? <MedicalSources /> : null}
         {!isUser && showActions ? (
           <View className="mt-7 gap-2">
             <ResponseAction icon={AirIcon} nativeWidth={69} nativeHeight={55} label={t('ai.breathing')} onPress={onBreathing} disabled={disabled} />

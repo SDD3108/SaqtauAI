@@ -63,6 +63,10 @@ export default function useResultDescription(measurementId, language, token, ena
       } catch (error) {
         if (cancelled) return;
         pending = false;
+        if (error?.code === 'AI_CONSENT_DECLINED') {
+          update({ status: 'consent_declined', description: '' });
+          return;
+        }
         const forbidden = [401, 403].includes(error?.status);
         retryable = !forbidden;
         update({

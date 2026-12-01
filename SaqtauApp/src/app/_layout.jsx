@@ -1,3 +1,4 @@
+import AiConsentDialog from '@/src/features/ai/components/AiConsentDialog';
 import {
   Inter_400Regular,
   Inter_500Medium,
@@ -49,6 +50,7 @@ export default function RootLayout() {
       <NetworkGate>
         <StatusBar style="dark" />
         <NotificationRuntime />
+        <AiConsentDialog />
         <Stack
           screenOptions={{
             headerShown: false,

@@ -20,7 +20,7 @@ export default function WellnessScoreCard({
           color="#181027"
         />
         <Text className="ml-2 font-inter-medium text-[14px] text-[#8E879B]">
-          {statusLabel}
+          {t('review.experimental')}
         </Text>
       </View>
 
@@ -44,7 +44,7 @@ export default function WellnessScoreCard({
       </View>
 
       <Text className="mt-2 font-inter-medium text-[14px] leading-[20px] text-[#807B89]">
-        {message}
+        {t('review.scoreNote')}
       </Text>
     </View>
   );

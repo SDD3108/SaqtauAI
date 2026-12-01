@@ -1,3 +1,4 @@
+import MedicalSources from '@/src/features/check-in/components/MedicalSources';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
@@ -119,6 +120,7 @@ export default function DashboardScreen() {
           </Pressable>
 
           <CheckInInfoStrip lastCheckIn={formatLastCheckIn(latest)} duration={formatCheckInDuration(latest)} />
+          <MedicalSources />
           <AccurateReadingCard />
           <PrivacyCard />
         </View>

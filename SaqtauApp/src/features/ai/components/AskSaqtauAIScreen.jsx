@@ -1,3 +1,4 @@
+import MedicalSources from '@/src/features/check-in/components/MedicalSources';
 import { useState } from 'react';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
@@ -161,6 +162,7 @@ export default function AskSaqtauAIScreen() {
             <SuggestedAction icon={AirIcon} label={t('ai.breathing')} onPress={() => openChat(t('ai.breathing'), true)} />
             <SuggestedAction icon={StatsIcon} label={t('ai.trends')} onPress={() => router.push('/(app)/(tabs)/history')} />
 
+            <MedicalSources />
             <Text className="mt-4 text-center font-inter text-[12px] leading-[18px] text-[#9A949F]">{t('ai.wellnessDisclaimer')}</Text>
           </View>
         </View>

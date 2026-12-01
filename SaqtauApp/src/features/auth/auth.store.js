@@ -1,3 +1,4 @@
+import { configureAiConsentIdentity } from '@/src/features/ai/ai-consent';
 import { create } from 'zustand';
 
 import {
@@ -295,3 +296,6 @@ export const useAuthStore = create((set, get) => ({
     });
   },
 }));
+
+
+configureAiConsentIdentity(() => useAuthStore.getState());

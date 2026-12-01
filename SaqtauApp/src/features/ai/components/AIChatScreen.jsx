@@ -1,3 +1,4 @@
+import MedicalSources from '@/src/features/check-in/components/MedicalSources';
 import useI18n from '@/src/features/localization/hooks/useI18n';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ChevronLeft, RotateCcw, Trash2 } from 'lucide-react-native';
@@ -158,6 +159,7 @@ export default function AIChatScreen() {
 
         <ScrollView ref={scrollRef} className="flex-1" contentContainerStyle={{ alignItems: 'center', paddingHorizontal: 18, paddingTop: 0, paddingBottom: 18 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}>
           <View className="w-full max-w-[584px]">
+            <MedicalSources />
             {!mode ? (
               <View className="mb-4 rounded-[22px] bg-white p-5">
                 <Text accessibilityRole="header" className="font-inter-bold text-[19px] text-[#181027]">{t('ai.chatModeTitle')}</Text>

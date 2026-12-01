@@ -94,6 +94,11 @@ export async function loadMeasurementDescription(measurementId, language, token)
       return data;
     })
     .catch((error) => {
+      if (error?.code === 'AI_CONSENT_DECLINED') {
+        entry.error = null;
+        entry.nextAllowedAt = 0;
+        throw error;
+      }
       entry.error = error;
       if ([404, 405, 410].includes(error?.status)) entry.data = null;
       entry.nextAllowedAt = Math.max(

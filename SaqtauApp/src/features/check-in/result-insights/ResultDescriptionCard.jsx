@@ -1,14 +1,23 @@
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { useState } from 'react';
 import { useAuthStore } from '@/src/features/auth/auth.store';
 import useI18n from '@/src/features/localization/hooks/useI18n';
 import useResultDescription from './useResultDescription';
 
-function DescriptionContent({ measurementId, language, token, enabled }) {
+function DescriptionContent({ measurementId, language, token, enabled, onDeclined }) {
   const { t } = useI18n();
   const { status, description, canRetry, retry } = useResultDescription(
     measurementId, language, token, enabled,
   );
   const loading = status === 'loading' || status === 'pending';
+  if (status === 'consent_declined') return (
+    <View>
+      <Text className="mt-2 font-inter text-[#696372]">{t('review.declined')}</Text>
+      <Pressable accessibilityRole="button" onPress={onDeclined} className="mt-3 min-h-[44px] self-start justify-center rounded-[13px] bg-[#181027] px-4 py-2">
+        <Text className="font-inter-semibold text-white">{t('common.retry')}</Text>
+      </Pressable>
+    </View>
+  );
   const messageKey = {
     loading: 'checkin.descriptionLoading',
     pending: 'checkin.descriptionPending',
@@ -61,6 +70,14 @@ function DescriptionContent({ measurementId, language, token, enabled }) {
 }
 
 export default function ResultDescriptionCard({ measurement }) {
+  const token = useAuthStore((state) => state.token);
+  const accountId = useAuthStore((state) => state.account?.id);
+  const { language } = useI18n();
+  return <ConsentDescriptionCard key={JSON.stringify([token, accountId, measurement?.id, language])} measurement={measurement} />;
+}
+
+function ConsentDescriptionCard({ measurement }) {
+  const [requested, setRequested] = useState(false);
   const { t, language } = useI18n();
   const token = useAuthStore((state) => state.token);
   const accountId = useAuthStore((state) => state.account?.id);
@@ -72,13 +89,23 @@ export default function ResultDescriptionCard({ measurement }) {
       <Text accessibilityRole="header" className="font-inter-semibold text-[14px] text-[#181027]">
         {t('checkin.descriptionTitle')}
       </Text>
-      <DescriptionContent
-        key={JSON.stringify([accountId, token, id, language, enabled])}
-        measurementId={id}
-        language={language}
-        token={token}
-        enabled={enabled}
-      />
+      {enabled && !requested ? (
+        <>
+          <Text className="mt-2 font-inter text-[14px] leading-[21px] text-[#696372]">{t('review.descriptionIntro')}</Text>
+          <Pressable accessibilityRole="button" onPress={() => setRequested(true)} className="mt-3 min-h-[44px] self-start justify-center rounded-[13px] bg-[#181027] px-4 py-2">
+            <Text className="font-inter-semibold text-white">{t('review.generate')}</Text>
+          </Pressable>
+        </>
+      ) : (
+        <DescriptionContent
+          key={JSON.stringify([accountId, token, id, language, enabled])}
+          measurementId={id}
+          language={language}
+          token={token}
+          enabled={enabled && requested}
+          onDeclined={() => setRequested(false)}
+        />
+      )}
     </View>
   );
 }
